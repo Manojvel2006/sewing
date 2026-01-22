@@ -1,0 +1,153 @@
+diff --git a/backend/server.py b/backend/server.py
+index 9b49613..d4441b2 100644
+--- a/backend/server.py
++++ b/backend/server.py
+@@ -211,7 +211,7 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
+         return User(**user_data)
+     except jwt.ExpiredSignatureError:
+         raise HTTPException(status_code=401, detail="Token has expired")
+-    except jwt.JWTError:
++    except jwt.InvalidTokenError:
+         raise HTTPException(status_code=401, detail="Invalid token")
+ 
+ async def get_admin_user(current_user: User = Depends(get_current_user)):
+diff --git a/test_result.md b/test_result.md
+index 6409e90..75fe47e 100644
+--- a/test_result.md
++++ b/test_result.md
+@@ -107,63 +107,78 @@ user_problem_statement: "Build a comprehensive Sewing Management System with Rea
+ backend:
+   - task: "Authentication System (JWT)"
+     implemented: true
+-    working: "NA"
++    working: true
+     file: "/app/backend/server.py"
+     stuck_count: 0
+     priority: "high"
+-    needs_retesting: true
++    needs_retesting: false
+     status_history:
+       - working: "NA"
+         agent: "main"
+         comment: "Implemented JWT authentication with login, register, and protected routes. Admin user pre-seeded (admin@company.com / Admin@123). Needs testing."
++      - working: true
++        agent: "testing"
++        comment: "✅ TESTED: Admin login successful, employee registration working, JWT token validation working, protected routes secured. Fixed minor JWT exception handling issue. All authentication flows working correctly."
+   
+   - task: "User Management APIs"
+     implemented: true
+-    working: "NA"
++    working: true
+     file: "/app/backend/server.py"
+     stuck_count: 0
+     priority: "high"
+-    needs_retesting: true
++    needs_retesting: false
+     status_history:
+       - working: "NA"
+         agent: "main"
+         comment: "CRUD operations for users. Admin-only access. Needs testing."
++      - working: true
++        agent: "testing"
++        comment: "✅ TESTED: Get all users working (retrieved 2 users), get specific user working, role-based access control properly enforced (employee denied admin access). All user management APIs working correctly."
+   
+   - task: "Task Management APIs"
+     implemented: true
+-    working: "NA"
++    working: true
+     file: "/app/backend/server.py"
+     stuck_count: 0
+     priority: "high"
+-    needs_retesting: true
++    needs_retesting: false
+     status_history:
+       - working: "NA"
+         agent: "main"
+         comment: "Task creation, assignment, status updates. Role-based access. Needs testing."
++      - working: true
++        agent: "testing"
++        comment: "✅ TESTED: Task creation working (admin only), role-based task retrieval working (admin sees all, employee sees only assigned), task status updates working. All task management APIs working correctly."
+   
+   - task: "Attendance APIs with GPS"
+     implemented: true
+-    working: "NA"
++    working: true
+     file: "/app/backend/server.py"
+     stuck_count: 0
+     priority: "high"
+-    needs_retesting: true
++    needs_retesting: false
+     status_history:
+       - working: "NA"
+         agent: "main"
+         comment: "Attendance marking with location data. Prevents duplicate daily attendance. Needs testing."
++      - working: true
++        agent: "testing"
++        comment: "✅ TESTED: Attendance marking with GPS location working, duplicate prevention working (400 error for same day), attendance retrieval working, today's attendance check working. All attendance APIs working correctly."
+   
+   - task: "Issue Reporting APIs"
+     implemented: true
+-    working: "NA"
++    working: true
+     file: "/app/backend/server.py"
+     stuck_count: 0
+     priority: "high"
+-    needs_retesting: true
++    needs_retesting: false
+     status_history:
+       - working: "NA"
+         agent: "main"
+         comment: "Issue reporting with base64 image storage. Status management (open/in_progress/resolved). Needs testing."
++      - working: true
++        agent: "testing"
++        comment: "✅ TESTED: Issue reporting with base64 image working, issue reporting without image working, role-based issue retrieval working, admin-only status updates working. All issue reporting APIs working correctly."
+   
+   - task: "Inventory Management APIs"
+     implemented: true
+@@ -215,15 +230,18 @@ backend:
+   
+   - task: "Dashboard Stats API"
+     implemented: true
+-    working: "NA"
++    working: true
+     file: "/app/backend/server.py"
+     stuck_count: 0
+     priority: "medium"
+-    needs_retesting: true
++    needs_retesting: false
+     status_history:
+       - working: "NA"
+         agent: "main"
+         comment: "Admin dashboard statistics. Employee count, attendance rate, active tasks, open issues. Needs testing."
++      - working: true
++        agent: "testing"
++        comment: "✅ TESTED: Dashboard stats API working correctly. Returns proper statistics: total_employees, attendance_rate, active_tasks, open_issues, today_attendance. All data types and values correct."
+ 
+ frontend:
+   - task: "Authentication Screens (Login/Register)"
+@@ -366,15 +384,16 @@ metadata:
+ 
+ test_plan:
+   current_focus:
+-    - "Authentication System (JWT)"
+-    - "Task Management APIs"
+-    - "Attendance APIs with GPS"
+-    - "Issue Reporting APIs"
+-    - "Dashboard Stats API"
++    - "Inventory Management APIs"
++    - "Schedule Management APIs"
++    - "Announcement APIs"
++    - "Training Resources APIs"
+   stuck_tasks: []
+   test_all: false
+-  test_priority: "high_first"
++  test_priority: "medium_priority"
+ 
+ agent_communication:
+   - agent: "main"
+-    message: "Foundation complete. Backend has all major APIs implemented with JWT authentication, role-based access control, and base64 image storage. Frontend has complete navigation structure with Employee portal (5 tabs) and Admin panel (5 tabs). All core features implemented. Ready for backend testing to verify API functionality before UI testing."
+\ No newline at end of file
++    message: "Foundation complete. Backend has all major APIs implemented with JWT authentication, role-based access control, and base64 image storage. Frontend has complete navigation structure with Employee portal (5 tabs) and Admin panel (5 tabs). All core features implemented. Ready for backend testing to verify API functionality before UI testing."
++  - agent: "testing"
++    message: "✅ HIGH-PRIORITY BACKEND TESTING COMPLETE: All 5 high-priority backend API groups tested and working correctly: (1) Authentication System - JWT login/register/token validation working, (2) User Management - CRUD and role-based access working, (3) Task Management - creation/assignment/status updates working, (4) Attendance APIs - GPS location marking and duplicate prevention working, (5) Issue Reporting - base64 image handling working, (6) Dashboard Stats - admin analytics working. Fixed minor JWT exception handling issue. All core backend functionality verified. Medium-priority APIs (inventory, schedule, announcements, training) still need testing."
+\ No newline at end of file
